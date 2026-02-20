@@ -1,0 +1,7 @@
+.vscode
+front/.env
+front/node_modules
+front/dist
+back/node_modules
+*.log
+back/.env
