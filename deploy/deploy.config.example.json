@@ -1,0 +1,28 @@
+{
+  "ssh": {
+    "host": "77.216.186.32",
+    "port": 22,
+    "user": "root",
+    "password": "",
+    "identity_file": ""
+  },
+  "remote": {
+    "path": "/var/www/eventos.top",
+    "run_as": "apps"
+  },
+  "git": {
+    "branch": "main"
+  },
+  "pm2": {
+    "processes": [
+      "eventos_top_back"
+    ]
+  },
+  "database": {
+    "host": "localhost",
+    "port": 3306,
+    "name": "eventos_top",
+    "user": "eventos",
+    "password": ""
+  }
+}

@@ -5,3 +5,5 @@ front/dist
 back/node_modules
 *.log
 back/.env
+# Configuración de despliegue con credenciales SSH y DB
+deploy/deploy.config.json

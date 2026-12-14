@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { SSO_MIGRATIONS_DIR } from '@greenborn/express-greenborn-sso-back/migrations';
 
 export default {
   client: 'mysql2',
@@ -9,5 +10,5 @@ export default {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
   },
-  migrations: { directory: './migrations' },
+  migrations: { directory: ['./migrations', SSO_MIGRATIONS_DIR] },
 };
