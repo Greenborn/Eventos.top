@@ -1,8 +1,8 @@
 :root {
-  --eventos-celeste: #74acdf;
-  --eventos-azul: #0057b7;
-  --eventos-azul-oscuro: #003d7f;
-  --eventos-celeste-suave: #e8f2fb;
+  --eventos-celeste: #a78bfa;
+  --eventos-azul: #6f42c1;
+  --eventos-azul-oscuro: #4c1d95;
+  --eventos-celeste-suave: #f3effd;
 }
 
 body {
@@ -52,7 +52,7 @@ body {
 .card-paso {
   border: 0;
   border-radius: 1rem;
-  box-shadow: 0 .5rem 1.25rem rgba(0, 87, 183, .08);
+  box-shadow: 0 .5rem 1.25rem rgba(111, 66, 193, .08);
 }
 
 .icono-circulo {
