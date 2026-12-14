@@ -1,0 +1,94 @@
+:root {
+  --eventos-celeste: #74acdf;
+  --eventos-azul: #0057b7;
+  --eventos-azul-oscuro: #003d7f;
+  --eventos-celeste-suave: #e8f2fb;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1d2b3a;
+}
+
+.text-azul { color: var(--eventos-azul) !important; }
+.bg-azul { background-color: var(--eventos-azul) !important; }
+.bg-celeste-suave { background-color: var(--eventos-celeste-suave) !important; }
+
+.btn-azul {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--eventos-azul);
+  --bs-btn-border-color: var(--eventos-azul);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--eventos-azul-oscuro);
+  --bs-btn-hover-border-color: var(--eventos-azul-oscuro);
+  --bs-btn-active-bg: var(--eventos-azul-oscuro);
+  --bs-btn-active-border-color: var(--eventos-azul-oscuro);
+  font-weight: 600;
+}
+
+.btn-outline-azul {
+  --bs-btn-color: var(--eventos-azul);
+  --bs-btn-border-color: var(--eventos-azul);
+  --bs-btn-hover-bg: var(--eventos-azul);
+  --bs-btn-hover-border-color: var(--eventos-azul);
+  --bs-btn-hover-color: #fff;
+  font-weight: 600;
+}
+
+.navbar-eventos { background-color: var(--eventos-azul); }
+
+.hero {
+  background: linear-gradient(135deg, var(--eventos-azul) 0%, var(--eventos-celeste) 100%);
+  color: #fff;
+}
+
+.badge-gratis {
+  background-color: #fff;
+  color: var(--eventos-azul);
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+
+.card-paso {
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 .5rem 1.25rem rgba(0, 87, 183, .08);
+}
+
+.icono-circulo {
+  width: 3.5rem;
+  height: 3.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--eventos-celeste-suave);
+  color: var(--eventos-azul);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.hero-visual {
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .35);
+  padding: 1.5rem;
+}
+
+.entrada-demo {
+  background: #fff;
+  color: #1d2b3a;
+  border-radius: .9rem;
+  padding: 1rem 1.25rem;
+  box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .15);
+}
+
+.entrada-demo + .entrada-demo { margin-top: .9rem; }
+
+.cta-final {
+  background: var(--eventos-celeste-suave);
+  border-radius: 1.25rem;
+}
+
+.footer-eventos a { color: rgba(255, 255, 255, .85); }
+.footer-eventos a:hover { color: #fff; }
