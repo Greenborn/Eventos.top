@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# Despliegue de encuestas.top
+# Despliegue de elevento.top (Eventos.top)
 #
-#   1. Autobump de versión (+0.0.1) en frontend, backend y social_links.
+#   1. Autobump de versión (+0.0.1) en front y back.
 #   2. Commit del bump y push a origin de la rama configurada.
 #   3. Conexión SSH al servidor y, ahí:
 #        - git fetch + reset a origin/<rama> (pisa los cambios locales del servidor)
-#        - npm install en backend, social_links y frontend
-#        - build del frontend (vite build)
+#        - npm install en back y front
+#        - build del frontend (vite build; usa front/.env del servidor, no versionado)
 #        - migraciones de la base (antes de reiniciar)
 #        - pm2 restart de los procesos configurados
 #
@@ -22,7 +22,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 CONFIG="${DEPLOY_CONFIG:-$SCRIPT_DIR/deploy.config.json}"
-VERSION_FILES=(frontend backend social_links)
+VERSION_FILES=(front back)
 
 DRY_RUN=0
 if [[ "${1:-}" == "--dry-run" ]]; then
@@ -76,7 +76,7 @@ if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
 fi
 
 # --- Autobump -----------------------------------------------------------------
-CURRENT_VERSION="$(node -e 'process.stdout.write(require(process.argv[1]).version)' "$REPO_DIR/frontend/package.json")"
+CURRENT_VERSION="$(node -e 'process.stdout.write(require(process.argv[1]).version)' "$REPO_DIR/front/package.json")"
 NEW_VERSION="$(node -e '
   const [a, b, c] = process.argv[1].split(".").map(Number);
   process.stdout.write(`${a}.${b}.${c + 1}`);
@@ -144,24 +144,27 @@ git fetch --force origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
 git checkout -f -B "$BRANCH" "origin/$BRANCH"
 git reset --hard "origin/$BRANCH"
 
-echo "-> Instalando dependencias de backend"
-(cd backend && npm install --omit=dev --no-audit --no-fund)
+echo "-> Instalando dependencias de back"
+(cd back && npm install --omit=dev --no-audit --no-fund)
 
-echo "-> Instalando dependencias de social_links"
-(cd social_links && npm install --omit=dev --no-audit --no-fund)
-
-echo "-> Instalando dependencias y compilando frontend"
-(cd frontend && npm install --no-audit --no-fund && npm run build)
+echo "-> Instalando dependencias y compilando front"
+(cd front && test -f .env || { echo "Falta front/.env en el servidor"; exit 1; } && npm install --no-audit --no-fund && npm run build)
 
 # Antes del reinicio: si una migración falla, set -e corta y no se reinicia nada.
 # Sin comillas simples: este script remoto está delimitado por ellas.
 echo "-> Migraciones de base de datos"
-(cd backend && NODE_ENV=production npx --no-install knex migrate:status && NODE_ENV=production npm run migrate)
+(cd back && test -f .env || { echo "Falta back/.env en el servidor"; exit 1; } && NODE_ENV=production npx --no-install knex --knexfile knexfile.js migrate:status && NODE_ENV=production npm run migrate)
 
 echo "-> Reiniciando procesos pm2: $*"
 for p in "$@"; do
-  pm2 restart "$p" --update-env
+  # Primer despliegue: el proceso no existe todavía; se crea con back/src/server.js.
+  if ! pm2 describe "$p" >/dev/null 2>&1; then
+    (cd back && pm2 start src/server.js --name "$p" --time)
+  else
+    pm2 restart "$p" --update-env
+  fi
 done
+pm2 save >/dev/null
 
 pm2 list
 echo "-> Remoto OK"
