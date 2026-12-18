@@ -1,8 +1,12 @@
 import 'dotenv/config';
 import express from 'express';
+import { readFileSync } from 'fs';
 import { sso } from './sso.js';
+import eventosSgi from './helpers/eventos_sgi.js';
 import eventosRouter from './routes/eventos.js';
 import fotosRouter from './routes/fotos.js';
+
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const app = express();
 const port = Number(process.env.SERVICE_PORT || 3000);
@@ -39,7 +43,16 @@ app.use((req, res) => res.status(404).json({ success: false, message: 'Ruta no e
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error(err);
+  // Reporte al SGI en segundo plano; no altera la respuesta de la API.
+  eventosSgi.reportarError(err, { origen: 'express', metodo: req.method, ruta: req.route?.path ?? req.baseUrl ?? '', status: 500 });
   res.status(500).json({ success: false, message: 'Error interno del servidor' });
 });
 
-app.listen(port, () => console.log(`eventos.top back escuchando en http://localhost:${port}`));
+// Errores globales y de consola al SGI. Fuera de createApp para no afectar tests.
+eventosSgi.capturarErroresGlobales();
+eventosSgi.capturarConsoleError();
+
+app.listen(port, () => {
+  console.log(`eventos.top back escuchando en http://localhost:${port}`);
+  eventosSgi.evento('inicio_servicio', 'Servicio iniciado', { puerto: port, version });
+});

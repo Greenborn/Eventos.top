@@ -2,6 +2,7 @@ import { Router } from 'express';
 import db from '../db.js';
 import { sso } from '../sso.js';
 import { esOrganizador, puedeVerGaleria } from '../permisos.js';
+import eventosSgi from '../helpers/eventos_sgi.js';
 
 const router = Router();
 
@@ -198,6 +199,7 @@ router.post('/', sso.authMiddleware, async (req, res, next) => {
       id_organizador: req.user.id,
     });
     const evento = await db('events').where({ id }).first();
+    eventosSgi.evento('evento_creado', 'Evento creado', { evento_id: id, estado: evento.estado });
     res.status(201).json({ success: true, data: evento });
   } catch (err) {
     next(err);
