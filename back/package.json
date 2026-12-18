@@ -12,6 +12,7 @@
     "migrate": "knex --knexfile knexfile.js migrate:latest"
   },
   "dependencies": {
+    "@greenborn/express-greenborn-sgi-eventos": "^0.1.0",
     "@greenborn/express-greenborn-sso-back": "^1.15.0",
     "dotenv": "^17.2.0",
     "express": "^4.21.2",
