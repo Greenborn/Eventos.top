@@ -5,6 +5,8 @@ import { sso } from './sso.js';
 import eventosSgi from './helpers/eventos_sgi.js';
 import eventosRouter from './routes/eventos.js';
 import fotosRouter from './routes/fotos.js';
+import reportesRouter from './routes/reportes.js';
+import adminRouter from './routes/admin.js';
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
@@ -37,6 +39,10 @@ app.use('/api/user', sso.router);
 // Eventos
 app.use('/api/eventos', eventosRouter);
 app.use('/api/eventos/:id/fotos', fotosRouter);
+
+// Reportes (públicos y del organizador) y área administrativa
+app.use('/api/reportes', reportesRouter);
+app.use('/api/admin', adminRouter);
 
 app.use((req, res) => res.status(404).json({ success: false, message: 'Ruta no encontrada' }));
 

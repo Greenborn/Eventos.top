@@ -7,7 +7,9 @@ import '@greenborn/vue-greenborn-map-viewer/style.css'
 import App from './App.vue'
 import router from './router'
 import { configurarSso } from './services/sso.js'
+import { iniciarPwa } from './services/pwa.js'
 
 const app = createApp(App)
 configurarSso(app)
 app.use(router).mount('#app')
+iniciarPwa()

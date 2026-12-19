@@ -1,13 +1,22 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterView, RouterLink } from 'vue-router'
 import { ModalContainer } from '@greenborn/vue-greenborn-modal-manager'
 import { useSesion, useSsoAuth } from './services/sso.js'
+import { puedeInstalar, instalar } from './services/pwa.js'
+import UpdateBanner from './components/UpdateBanner.vue'
+import { consultarEsAdmin } from './services/api.js'
 
 const sso = useSsoAuth()
 const estaLogueado = useSesion()
 
 const menuAbierto = ref(false)
+const esAdmin = ref(false)
+
+// El enlace al área admin solo se muestra si el backend confirma el acceso.
+watch(estaLogueado, async (logueado) => {
+  esAdmin.value = logueado ? await consultarEsAdmin() : false
+}, { immediate: true })
 
 // Al elegir una opción el menú móvil se oculta automáticamente.
 function cerrarMenu() {
@@ -44,10 +53,19 @@ function cerrarMenu() {
               <RouterLink class="nav-link" to="/eventos/nuevo" @click="cerrarMenu">Crear evento</RouterLink>
             </li>
             <li class="nav-item">
+              <RouterLink class="nav-link" to="/mis-reportes" @click="cerrarMenu">Reportes</RouterLink>
+            </li>
+            <li v-if="esAdmin" class="nav-item">
+              <RouterLink class="nav-link" to="/admin/reportes" @click="cerrarMenu">Admin</RouterLink>
+            </li>
+            <li class="nav-item">
               <button class="btn btn-sm btn-outline-light" type="button" @click="cerrarMenu(); sso.logout()">Cerrar sesión</button>
             </li>
           </template>
-          <li v-else class="nav-item">
+          <li v-if="puedeInstalar" class="nav-item">
+            <button class="btn btn-sm btn-outline-light" type="button" @click="cerrarMenu(); instalar()">Instalar app</button>
+          </li>
+          <li v-if="!estaLogueado" class="nav-item">
             <button class="btn btn-sm btn-light text-azul fw-semibold" type="button" @click="cerrarMenu(); sso.login()">Iniciar sesión</button>
           </li>
         </ul>
@@ -60,6 +78,7 @@ function cerrarMenu() {
   </main>
 
   <ModalContainer />
+  <UpdateBanner />
 
   <footer class="footer-eventos bg-azul text-white py-4 mt-auto">
     <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { randomBytes } from 'crypto';
 import db from '../db.js';
 import { sso } from '../sso.js';
 import { esOrganizador, puedeVerGaleria } from '../permisos.js';
@@ -111,7 +112,7 @@ router.get('/gestion/:id', sso.authMiddleware, async (req, res, next) => {
       data.invitaciones = await db('event_invitations')
         .where({ event_id: evento.id })
         .orderBy('created_at', 'asc')
-        .select('id', 'email', 'estado', 'created_at', 'updated_at');
+        .select('id', 'email', 'nombre', 'mensaje', 'token', 'estado', 'created_at', 'updated_at');
     }
     res.json({ success: true, data });
   } catch (err) {
@@ -126,15 +127,23 @@ router.post('/:id/invitaciones', sso.authMiddleware, async (req, res, next) => {
     if (!evento || !esOrganizador(evento, req.user)) {
       return res.status(403).json({ success: false, message: 'Solo el organizador puede invitar' });
     }
-    const email = String(req.body?.email || '').trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    const email = String(req.body?.email || '').trim().toLowerCase() || null;
+    const nombre = String(req.body?.nombre || '').trim().slice(0, 120) || null;
+    const mensajeInv = String(req.body?.mensaje || '').trim().slice(0, 1000) || null;
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ success: false, message: 'Email inválido' });
     }
-    const existe = await db('event_invitations').where({ event_id: evento.id, email }).first();
-    if (existe) {
-      return res.status(409).json({ success: false, message: 'Ese email ya fue invitado' });
+    if (!email && !nombre) {
+      return res.status(400).json({ success: false, message: 'Indicá un email o un nombre' });
     }
-    const [id] = await db('event_invitations').insert({ event_id: evento.id, email, estado: 'pendiente' });
+    if (email) {
+      const existe = await db('event_invitations').where({ event_id: evento.id, email }).first();
+      if (existe) {
+        return res.status(409).json({ success: false, message: 'Ese email ya fue invitado' });
+      }
+    }
+    const token = randomBytes(16).toString('hex');
+    const [id] = await db('event_invitations').insert({ event_id: evento.id, email, nombre, mensaje: mensajeInv, token, estado: 'pendiente' });
     const inv = await db('event_invitations').where({ id }).first();
     res.status(201).json({ success: true, data: inv });
   } catch (err) {
@@ -143,6 +152,53 @@ router.post('/:id/invitaciones', sso.authMiddleware, async (req, res, next) => {
 });
 
 // --- Públicas ---
+
+// Invitación por enlace: datos del evento y mensaje (sin exponer el email).
+router.get('/invitaciones/token/:token', async (req, res, next) => {
+  try {
+    const inv = await db('event_invitations as i')
+      .join('events as e', 'e.id', 'i.event_id')
+      .where('i.token', req.params.token)
+      .whereNot('e.estado', 'borrador')
+      .select('i.estado', 'i.nombre', 'i.mensaje', 'e.id as event_id', 'e.slug', 'e.titulo', 'e.descripcion',
+        'e.fecha_inicio', 'e.lugar_nombre', 'e.ciudad')
+      .first();
+    if (!inv) return res.status(404).json({ success: false, message: 'Invitación no encontrada' });
+    res.json({ success: true, data: inv });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Aceptar o rechazar una invitación por enlace. Si no tenía email, se asocia al de quien responde.
+router.post('/invitaciones/token/:token/responder', sso.authMiddleware, async (req, res, next) => {
+  try {
+    const { estado } = req.body || {};
+    if (!['aceptada', 'cancelada'].includes(estado)) {
+      return res.status(400).json({ success: false, message: 'estado debe ser aceptada o cancelada' });
+    }
+    const inv = await db('event_invitations').where({ token: req.params.token }).first();
+    if (!inv) return res.status(404).json({ success: false, message: 'Invitación no encontrada' });
+    const miEmail = req.user.email.toLowerCase();
+    const cambios = { estado, updated_at: db.fn.now() };
+    if (!inv.email) {
+      const duplicada = await db('event_invitations').where({ event_id: inv.event_id, email: miEmail }).first();
+      if (duplicada) {
+        return res.status(409).json({ success: false, message: 'Ya tenés una invitación a este evento' });
+      }
+      // Solo se asocia si nadie la tomó antes (evita que dos cuentas usen el mismo enlace).
+      const n = await db('event_invitations').where({ id: inv.id }).whereNull('email').update({ ...cambios, email: miEmail });
+      if (!n) return res.status(403).json({ success: false, message: 'Esta invitación ya fue utilizada' });
+    } else if (inv.email.toLowerCase() !== miEmail) {
+      return res.status(403).json({ success: false, message: 'Esta invitación es para otra cuenta' });
+    } else {
+      await db('event_invitations').where({ id: inv.id }).update(cambios);
+    }
+    res.json({ success: true, data: { event_id: inv.event_id, estado } });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.get('/', async (req, res, next) => {
   try {

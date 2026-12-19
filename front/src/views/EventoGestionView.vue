@@ -5,6 +5,7 @@ import { MapViewerComponent } from '@greenborn/vue-greenborn-map-viewer'
 import { http, mensajeError } from '../services/api.js'
 import EstadoBadge from '../components/EstadoBadge.vue'
 import GaleriaFotos from '../components/GaleriaFotos.vue'
+import CompartirBotones from '../components/CompartirBotones.vue'
 
 const route = useRoute()
 const eventoId = Number(route.params.id)
@@ -12,6 +13,8 @@ const eventoId = Number(route.params.id)
 const evento = ref(null)
 const miInvitacion = ref(null)
 const emailNuevo = ref('')
+const nombreNuevo = ref('')
+const mensajeNuevo = ref('')
 const error = ref('')
 const mensaje = ref('')
 const cargando = ref(true)
@@ -38,6 +41,16 @@ const contadores = computed(() => ({
   pendiente: invitaciones.value.filter((i) => i.estado === 'pendiente').length,
 }))
 
+// Enlace único de la invitación (rutas con hash).
+function urlInvitacion(inv) {
+  return `${window.location.origin}${window.location.pathname}#/invitacion/${inv.token}`
+}
+
+function textoInvitacion(inv) {
+  const saludo = inv.nombre ? `Hola ${inv.nombre}! ` : ''
+  return `${saludo}${inv.mensaje || 'Te invito a'} — ${evento.value.titulo}`
+}
+
 function formatearFecha(f) {
   return f ? new Date(f).toLocaleString('es-AR', { dateStyle: 'full', timeStyle: 'short' }) : ''
 }
@@ -63,9 +76,15 @@ async function invitar() {
   error.value = ''
   mensaje.value = ''
   try {
-    await http.post(`/eventos/${eventoId}/invitaciones`, { email: emailNuevo.value })
-    mensaje.value = `Invitación enviada a ${emailNuevo.value}`
+    await http.post(`/eventos/${eventoId}/invitaciones`, {
+      email: emailNuevo.value,
+      nombre: nombreNuevo.value,
+      mensaje: mensajeNuevo.value,
+    })
+    mensaje.value = 'Invitación creada. Compartila con los botones de la lista.'
     emailNuevo.value = ''
+    nombreNuevo.value = ''
+    mensajeNuevo.value = ''
     await cargar()
   } catch (err) {
     error.value = mensajeError(err, 'No se pudo enviar la invitación')
@@ -128,14 +147,30 @@ onMounted(cargar)
           Pendientes: <strong>{{ contadores.pendiente }}</strong> ·
           Canceladas: <strong>{{ contadores.cancelada }}</strong>
         </p>
-        <form class="d-flex gap-2 mb-3" @submit.prevent="invitar">
-          <input v-model="emailNuevo" type="email" class="form-control" placeholder="email@ejemplo.com" required />
-          <button class="btn btn-azul text-nowrap" type="submit">Invitar</button>
+        <form class="row g-2 mb-3" @submit.prevent="invitar">
+          <div class="col-md-6">
+            <input v-model="nombreNuevo" class="form-control" maxlength="120" placeholder="Nombre del invitado (opcional)" />
+          </div>
+          <div class="col-md-6">
+            <input v-model="emailNuevo" type="email" class="form-control" placeholder="Email (opcional si indicás nombre)" />
+          </div>
+          <div class="col-12">
+            <textarea v-model="mensajeNuevo" class="form-control" rows="2" maxlength="1000" placeholder="Mensaje personal (opcional)"></textarea>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-azul" type="submit" :disabled="!emailNuevo && !nombreNuevo">Crear invitación</button>
+          </div>
         </form>
         <ul class="list-group">
-          <li v-for="inv in invitaciones" :key="inv.id" class="list-group-item d-flex justify-content-between align-items-center">
-            <span>{{ inv.email }}</span>
-            <EstadoBadge :estado="inv.estado" />
+          <li v-for="inv in invitaciones" :key="inv.id" class="list-group-item">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span>
+                <strong>{{ inv.nombre || inv.email }}</strong>
+                <small v-if="inv.nombre && inv.email" class="text-secondary"> · {{ inv.email }}</small>
+              </span>
+              <EstadoBadge :estado="inv.estado" />
+            </div>
+            <CompartirBotones :url="urlInvitacion(inv)" :texto="textoInvitacion(inv)" />
           </li>
           <li v-if="!invitaciones.length" class="list-group-item text-secondary">Todavía no invitaste a nadie.</li>
         </ul>

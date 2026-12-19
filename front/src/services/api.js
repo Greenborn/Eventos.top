@@ -43,3 +43,14 @@ export async function urlFotoPrivada(eventoId, fotoId) {
   const res = await http.get(`/eventos/${eventoId}/fotos/${fotoId}/archivo`, { responseType: 'blob' })
   return URL.createObjectURL(res.data)
 }
+
+// Consulta al backend si la sesión actual es el administrador (SSO Google + rol ADMIN).
+export async function consultarEsAdmin() {
+  if (!localStorage.getItem(KEY_TOKEN)) return false
+  try {
+    await http.get('/admin/acceso')
+    return true
+  } catch {
+    return false
+  }
+}
