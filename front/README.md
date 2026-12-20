@@ -60,8 +60,8 @@ Nota: el flujo completo en navegador no está verificado (ver `README.md` raíz,
 | `@greenborn/vue-greenborn-sso-front` | `src/services/sso.js` (`installSso`, `useSsoAuth`), `LoginRedirectView.vue` (`SsoCallback`), `App.vue` y vistas (vía `useSsoAuth`) | Login con Google, callback, estado de sesión, logout |
 | `@greenborn/vue-greenborn-modal-manager` | `App.vue` (`ModalContainer`) | Contenedor de modales; requerido por el selector de mapa |
 | `@greenborn/vue-greenborn-map-selector` | `CrearEventoView.vue` (`useMapSelector`) | Modal con mapa Leaflet para elegir lat/lng del evento |
-| `@greenborn/vue-greenborn-map-viewer` | `EventoGestionView.vue` (`MapViewerComponent`) | Muestra el punto del evento en un mapa (solo si tiene lat/lng) |
-| `@greenborn/vue-greenborn-galeria-image` | `components/GaleriaFotos.vue` (`GaleriaGrid`, `GaleriaLightbox`) | Grilla y visor de imágenes de la galería privada |
+| `@greenborn/vue-greenborn-map-viewer` | `components/MapaEvento.vue` (`MapViewerComponent`) | Muestra el punto del evento en un mapa (solo si tiene lat/lng) |
+| `@greenborn/vue-greenborn-galeria-image` | `components/GaleriaFotos.vue` (`GaleriaGrid`) | Grilla de la galería privada |
 
 Los CSS de los paquetes se importan en `main.js` (modal, mapa) y en `GaleriaFotos.vue` (galería).
 
@@ -72,7 +72,9 @@ Documentación de cada paquete: en sus repositorios de Greenborn; no se copia aq
 | Componente | Uso |
 |---|---|
 | `components/EstadoBadge.vue` | Badge de estado (`pendiente`, `aceptada`, `cancelada`) en listados |
-| `components/GaleriaFotos.vue` | Galería del evento: carga fotos con `GET .../fotos`, descarga cada imagen como blob autenticado, sube (`Subir foto`), borra (autor u organizador) y abre el lightbox |
+| `components/GaleriaFotos.vue` | Galería del evento: carga fotos con `GET .../fotos`, descarga cada imagen como blob autenticado, sube (`Subir foto`) y abre el visor |
+| `components/VisorFotos.vue` | Visor a pantalla completa: deslizar, anterior/siguiente, descargar y borrar (autor u organizador). Reemplaza a `GaleriaLightbox`, que no permite avanzar de foto |
+| `components/MapaEvento.vue` | Mapa del evento con «Cómo llegar». En pantallas táctiles se activa con un botón para no trabar el scroll |
 
 ## Scripts
 
@@ -81,3 +83,4 @@ Documentación de cada paquete: en sus repositorios de Greenborn; no se copia aq
 | `npm run dev` | Servidor Vite (puerto 5173 por defecto) |
 | `npm run build` | Build en `dist/` |
 | `npm run preview` | Sirve `dist/` localmente |
+| `python3 scripts/auditoria-movil.py --salida <carpeta>` | Auditoría de usabilidad móvil con la API simulada (ver `documentos/usabilidad_movil.md`). Requiere un servidor levantado y Playwright para Python |

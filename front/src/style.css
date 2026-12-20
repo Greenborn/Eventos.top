@@ -3,7 +3,25 @@
   --eventos-azul: #6f42c1;
   --eventos-azul-oscuro: #4c1d95;
   --eventos-celeste-suave: #f3effd;
+  --bs-list-group-active-bg: var(--eventos-azul);
+  --bs-list-group-active-border-color: var(--eventos-azul);
 }
+
+/* Layout: el pie llega abajo en páginas cortas. */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+#app > main { flex: 1 0 auto; min-width: 0; }
+.list-group { --bs-list-group-active-bg: var(--eventos-azul); --bs-list-group-active-border-color: var(--eventos-azul); }
+
+/* Palabras largas (URLs, emails) no desbordan la página. */
+body { overflow-wrap: anywhere; }
+.min-w-0 { min-width: 0; }
+/* Enlace de texto con área táctil de 44 px. */
+.enlace-tactil { display: inline-flex; align-items: center; min-height: 44px; }
 
 body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -92,3 +110,41 @@ body {
 
 .footer-eventos a { color: rgba(255, 255, 255, .85); }
 .footer-eventos a:hover { color: #fff; }
+
+/* Pantallas táctiles: objetivos de al menos 44 px. */
+@media (pointer: coarse) {
+  .btn, .form-control, .form-select, .nav-link, .navbar-toggler, .navbar-brand,
+  .leaflet-bar a, .leaflet-touch .leaflet-bar a, .gmm-header-close, .gmm-header-minimize {
+    min-height: 44px;
+  }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; }
+  .leaflet-bar a, .leaflet-touch .leaflet-bar a { min-width: 44px; line-height: 44px; }
+  .navbar-toggler { min-width: 44px; }
+  .navbar-brand, .nav-link { display: inline-flex; align-items: center; }
+  .navbar-nav .nav-link { display: flex; }
+  .gmm-header-close, .gmm-header-minimize { min-width: 44px; }
+  .footer-eventos a { display: inline-flex; align-items: center; min-height: 44px; }
+  .leaflet-control-attribution a { display: inline-block; padding: 8px 2px; }
+}
+
+/* Modal del mapa: se adapta a pantallas chicas y apaisadas. */
+.gmm-overlay { padding: .75rem; }
+.gmm-dialog .gmm-content-wrapper { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.gmm-dialog .vgms-picker > .d-flex { flex-wrap: wrap; gap: .5rem; }
+.gmm-dialog .vgms-picker > .d-flex > .btn { flex: 1 1 auto; }
+.gmm-dialog .vgms-picker .vgms-map { height: clamp(180px, calc(100dvh - 330px), 60vh); }
+.gmm-dialog .gmm-header { padding: .5rem .75rem .5rem 1rem; }
+@media (max-height: 500px) {
+  .gmm-dialog { max-height: calc(100dvh - 1.5rem); }
+  .gmm-dialog .vgms-picker .vgms-map { height: 140px; }
+}
+@media (max-width: 575.98px) { .gmm-dialog.gmm-size-full, .gmm-dialog { max-width: calc(100vw - 1.5rem); } }
+
+/* Menú móvil: botones a todo el ancho y separación; márgenes seguros (notch). */
+@media (max-width: 991.98px) {
+  .navbar-nav .nav-item:has(> .btn) { padding: .25rem 0; }
+}
+@media (min-width: 992px) { .w-lg-auto { width: auto !important; } }
+.navbar-eventos .container { padding-left: max(var(--bs-gutter-x, .75rem) * .5, env(safe-area-inset-left)); padding-right: max(var(--bs-gutter-x, .75rem) * .5, env(safe-area-inset-right)); }
+.navbar-eventos { padding-top: calc(var(--bs-navbar-padding-y) + env(safe-area-inset-top)); }
+.footer-eventos { padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)) !important; }

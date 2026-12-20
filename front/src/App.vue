@@ -1,6 +1,6 @@
 <script setup>
-import { ref, watch } from 'vue'
-import { RouterView, RouterLink } from 'vue-router'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { RouterView, RouterLink, useRoute } from 'vue-router'
 import { ModalContainer } from '@greenborn/vue-greenborn-modal-manager'
 import { useSesion, useSsoAuth } from './services/sso.js'
 import { puedeInstalar, instalar } from './services/pwa.js'
@@ -22,10 +22,29 @@ watch(estaLogueado, async (logueado) => {
 function cerrarMenu() {
   menuAbierto.value = false
 }
+
+// También se cierra al cambiar de ruta (p. ej. con «atrás»), al tocar afuera y con Escape.
+const route = useRoute()
+watch(() => route.fullPath, cerrarMenu)
+const navEl = ref(null)
+function alTocar(e) {
+  if (menuAbierto.value && navEl.value && !navEl.value.contains(e.target)) cerrarMenu()
+}
+function alTeclear(e) {
+  if (e.key === 'Escape' && menuAbierto.value) cerrarMenu()
+}
+onMounted(() => {
+  document.addEventListener('pointerdown', alTocar)
+  document.addEventListener('keydown', alTeclear)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', alTocar)
+  document.removeEventListener('keydown', alTeclear)
+})
 </script>
 
 <template>
-  <nav class="navbar navbar-expand-lg navbar-dark navbar-eventos sticky-top shadow-sm">
+  <nav ref="navEl" class="navbar navbar-expand-lg navbar-dark navbar-eventos sticky-top shadow-sm">
     <div class="container">
       <RouterLink class="navbar-brand fw-bold" to="/" @click="cerrarMenu">eventos.top</RouterLink>
 
@@ -59,21 +78,21 @@ function cerrarMenu() {
               <RouterLink class="nav-link" to="/admin/reportes" @click="cerrarMenu">Admin</RouterLink>
             </li>
             <li class="nav-item">
-              <button class="btn btn-sm btn-outline-light" type="button" @click="cerrarMenu(); sso.logout()">Cerrar sesión</button>
+              <button class="btn btn-sm btn-outline-light w-100 w-lg-auto" type="button" @click="cerrarMenu(); sso.logout()">Cerrar sesión</button>
             </li>
           </template>
           <li v-if="puedeInstalar" class="nav-item">
-            <button class="btn btn-sm btn-outline-light" type="button" @click="cerrarMenu(); instalar()">Instalar app</button>
+            <button class="btn btn-sm btn-outline-light w-100 w-lg-auto" type="button" @click="cerrarMenu(); instalar()">Instalar app</button>
           </li>
           <li v-if="!estaLogueado" class="nav-item">
-            <button class="btn btn-sm btn-light text-azul fw-semibold" type="button" @click="cerrarMenu(); sso.login()">Iniciar sesión</button>
+            <button class="btn btn-sm btn-light text-azul fw-semibold w-100 w-lg-auto" type="button" @click="cerrarMenu(); sso.login()">Iniciar sesión</button>
           </li>
         </ul>
       </div>
     </div>
   </nav>
 
-  <main>
+  <main class="main-eventos">
     <RouterView />
   </main>
 

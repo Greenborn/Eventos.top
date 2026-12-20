@@ -35,7 +35,12 @@ http.interceptors.response.use(
 )
 
 export function mensajeError(err, fallback = 'Ocurrió un error') {
-  return err?.response?.data?.message || fallback
+  if (err?.response?.data?.message) return err.response.data.message
+  // Error de red sin respuesta del servidor.
+  if (err && !err.response && (err.request || err.code === 'ERR_NETWORK' || err.message === 'Network Error')) {
+    return 'No hay conexión. Revisá tu internet e intentá de nuevo.'
+  }
+  return fallback
 }
 
 // Carga una foto protegida como URL local (blob) para mostrarla en <img>.

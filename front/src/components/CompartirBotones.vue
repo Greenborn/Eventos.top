@@ -35,10 +35,19 @@ async function compartirNativo() {
 
 <template>
   <div class="d-flex flex-wrap gap-2">
-    <button v-if="puedeCompartirNativo" class="btn btn-sm btn-azul" type="button" @click="compartirNativo">Compartir…</button>
-    <a class="btn btn-sm btn-success" :href="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
-    <a class="btn btn-sm btn-info text-white" :href="telegram" target="_blank" rel="noopener">Telegram</a>
-    <a class="btn btn-sm btn-outline-secondary" :href="email">Email</a>
-    <button class="btn btn-sm btn-outline-dark" type="button" @click="copiar">{{ copiado ? '¡Copiado!' : 'Copiar enlace' }}</button>
+    <button v-if="puedeCompartirNativo" class="btn btn-azul" type="button" @click="compartirNativo">Compartir…</button>
+    <a class="btn btn-whatsapp" :href="whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+    <template v-if="!puedeCompartirNativo">
+      <a class="btn btn-telegram" :href="telegram" target="_blank" rel="noopener">Telegram</a>
+      <a class="btn btn-outline-secondary" :href="email">Email</a>
+    </template>
+    <button class="btn btn-outline-dark" type="button" @click="copiar">{{ copiado ? '¡Copiado!' : 'Copiar enlace' }}</button>
   </div>
 </template>
+
+<style scoped>
+/* Colores con contraste mínimo 4,5:1 sobre texto blanco. */
+.btn-whatsapp { background: #0b6b3a; border-color: #0b6b3a; color: #fff; }
+.btn-telegram { background: #0b5f8f; border-color: #0b5f8f; color: #fff; }
+.btn-whatsapp:hover, .btn-telegram:hover { color: #fff; filter: brightness(0.9); }
+</style>

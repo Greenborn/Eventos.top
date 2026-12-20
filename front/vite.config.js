@@ -9,7 +9,7 @@ export default defineConfig({
       // 'prompt': el usuario decide cuándo aplicar la actualización (ver UpdateBanner).
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['favicon.svg'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.js',
@@ -23,6 +23,8 @@ export default defineConfig({
         scope: '/',
         start_url: '/',
         icons: [
+          { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
           { src: '/pwa-192x192.svg', sizes: '192x192', type: 'image/svg+xml' },
           { src: '/pwa-512x512.svg', sizes: '512x512', type: 'image/svg+xml' },
           { src: '/pwa-512x512-maskable.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' },

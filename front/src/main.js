@@ -13,3 +13,12 @@ const app = createApp(App)
 configurarSso(app)
 app.use(router).mount('#app')
 iniciarPwa()
+
+// Tras un deploy, un chunk viejo puede no existir: se recarga una sola vez.
+window.addEventListener('vite:preloadError', (e) => {
+  if (sessionStorage.getItem('eventos_top_preload_recarga')) return
+  e.preventDefault()
+  sessionStorage.setItem('eventos_top_preload_recarga', '1')
+  location.reload()
+})
+window.addEventListener('load', () => setTimeout(() => sessionStorage.removeItem('eventos_top_preload_recarga'), 5000))

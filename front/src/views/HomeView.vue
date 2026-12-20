@@ -36,9 +36,9 @@ const beneficios = [
 
 <template>
   <!-- Hero -->
-  <section class="hero py-5 py-lg-6">
+  <section class="hero py-5">
     <div class="container py-4">
-      <div class="row align-items-center g-5">
+      <div class="row align-items-center gy-5 gx-0 gx-lg-5">
         <div class="col-lg-7">
           <span class="badge badge-gratis rounded-pill px-3 py-2 mb-3">GRATIS · SIN COSTOS OCULTOS</span>
           <h1 class="display-4 fw-bold mb-3">
@@ -81,7 +81,7 @@ const beneficios = [
   </section>
 
   <!-- Cómo funciona -->
-  <section id="como-funciona" class="py-5 py-lg-6">
+  <section id="como-funciona" class="py-5">
     <div class="container">
       <div class="text-center mb-5">
         <h2 class="fw-bold text-azul">¿Cómo funciona?</h2>
@@ -100,7 +100,7 @@ const beneficios = [
   </section>
 
   <!-- Beneficios -->
-  <section class="bg-celeste-suave py-5 py-lg-6">
+  <section class="bg-celeste-suave py-5">
     <div class="container">
       <div class="text-center mb-5">
         <h2 class="fw-bold text-azul">Todo lo que necesitás, sin pagar nada</h2>
@@ -118,7 +118,7 @@ const beneficios = [
   </section>
 
   <!-- CTA final -->
-  <section class="py-5 py-lg-6">
+  <section class="py-5">
     <div class="container">
       <div class="cta-final p-4 p-md-5 text-center">
         <h2 class="fw-bold text-azul mb-3">¿Tenés un evento en mente?</h2>
